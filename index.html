@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soul Reader ✦ 數據後台</title>
+<style>
+  :root {
+    --bg: #0a0a18;
+    --surface: #111128;
+    --card: #16162e;
+    --border: rgba(140,110,255,0.16);
+    --accent: #a78bfa;
+    --accent2: #60a5fa;
+    --green: #4ade80;
+    --red: #f87171;
+    --gold: #fbbf24;
+    --text: #e2e8f0;
+    --sub: #8b95a8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { font-size: 22px; }
+  header h1 {
+    font-size: 18px; font-weight: 700; letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    padding: 7px 16px; border-radius: 8px; border: none;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.03em; white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #8b5cf6; }
+  .btn-danger { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+  .btn-danger:hover { background: rgba(248,113,113,0.22); }
+  .btn-ghost { background: rgba(255,255,255,0.06); color: var(--sub); border: 1px solid rgba(255,255,255,0.08); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.11); color: var(--text); }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .stat-label { font-size: 10px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+  .stat-value { font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .stat-sub { font-size: 10px; color: var(--sub); margin-top: 4px; }
+
+  /* CHARTS ROW */
+  .charts-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .chart-title { font-size: 10px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .bar-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .bar-label { font-size: 12px; color: var(--text); min-width: 72px; }
+  .bar-track { flex: 1; height: 7px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.7s ease; }
+  .bar-count { font-size: 11px; color: var(--sub); min-width: 20px; text-align: right; }
+  .chart-empty { color: var(--sub); font-size: 12px; text-align: center; padding: 16px; }
+
+  /* TABLE */
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .table-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px;
+  }
+  .table-header h2 { font-size: 14px; font-weight: 600; }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  select.filter {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    color: var(--text); border-radius: 7px; padding: 5px 9px;
+    font-size: 11px; cursor: pointer;
+  }
+  select.filter:focus { outline: none; border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th {
+    background: rgba(255,255,255,0.03); color: var(--sub);
+    text-transform: uppercase; letter-spacing: 0.07em; font-size: 9px; font-weight: 700;
+    padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td {
+    padding: 9px 12px; border-bottom: 1px solid rgba(140,110,255,0.06);
+    vertical-align: middle; max-width: 180px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(167,139,250,0.04); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .badge-workplace { background: rgba(96,165,250,0.14); color: #7ec8fa; }
+  .badge-romantic  { background: rgba(251,191,36,0.14); color: #fcd34d; }
+  .badge-family    { background: rgba(74,222,128,0.14); color: #6ee7a0; }
+  .badge-tina      { background: rgba(244,114,182,0.14); color: #f9a8d4; }
+  .badge-darren    { background: rgba(96,165,250,0.14); color: #7ec8fa; }
+  .badge-sage      { background: rgba(167,139,250,0.14); color: #c4b5fd; }
+  .check-yes { color: var(--green); font-weight: 800; }
+  .check-no  { color: rgba(255,255,255,0.15); }
+  .ts-cell { color: var(--sub); font-size: 10px; }
+  .row-num { color: rgba(255,255,255,0.2); font-size: 10px; }
+
+  /* EMPTY */
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--sub); }
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; }
+  .empty-state small { font-size: 11px; opacity: 0.6; display: block; margin-top: 6px; }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px; border-top: 1px solid var(--border);
+  }
+  .page-btn {
+    background: rgba(255,255,255,0.06); border: none; color: var(--text);
+    width: 28px; height: 28px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; transition: background 0.2s;
+  }
+  .page-btn:hover:not(:disabled) { background: rgba(167,139,250,0.2); }
+  .page-btn:disabled { opacity: 0.3; cursor: default; }
+  .page-btn.active { background: var(--accent); color: #fff; font-weight: 700; }
+  .page-info { font-size: 11px; color: var(--sub); padding: 0 6px; }
+
+  /* NOTICE BOX */
+  .notice {
+    background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 10px; padding: 12px 16px; font-size: 12px; color: var(--gold);
+    margin-bottom: 16px; line-height: 1.6;
+  }
+
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    th, td { padding: 8px 10px; }
+    header h1 { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <div>
+      <h1>Soul Reader 數據後台</h1>
+      <div class="header-sub" id="lastUpdate">讀取中…</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="exportCSV()">⬇ 匯出 CSV</button>
+    <button class="btn btn-danger" onclick="clearData()">🗑 清除</button>
+    <button class="btn btn-primary" onclick="loadData()">↻ 重整</button>
+  </div>
+</header>
+
+<div class="notice" id="sameOriginNotice" style="display:none;">
+  ⚠️ 此頁面需與 <strong>soul-reader (index.html)</strong> 在同一個來源開啟，才能讀取 localStorage 資料。<br>
+  建議兩個檔案放在同一資料夾，用瀏覽器直接開啟 <code>index.html</code>，再從 <code>index.html</code> 連結到後台。
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-label">總次數</div><div class="stat-value" id="s-total">—</div></div>
+  <div class="stat-card"><div class="stat-label">今日</div><div class="stat-value" id="s-today">—</div></div>
+  <div class="stat-card"><div class="stat-label">上傳西洋盤</div><div class="stat-value" id="s-west">—</div><div class="stat-sub" id="s-west-pct"></div></div>
+  <div class="stat-card"><div class="stat-label">上傳紫微盤</div><div class="stat-value" id="s-zw">—</div><div class="stat-sub" id="s-zw-pct"></div></div>
+  <div class="stat-card"><div class="stat-label">最多情境</div><div class="stat-value" id="s-top-scenario" style="font-size:20px;">—</div></div>
+  <div class="stat-card"><div class="stat-label">最多角色</div><div class="stat-value" id="s-top-char" style="font-size:20px;">—</div></div>
+</div>
+
+<div class="charts-row">
+  <div class="chart-card"><div class="chart-title">情境分佈</div><div id="chart-scenario"></div></div>
+  <div class="chart-card"><div class="chart-title">角色分佈</div><div id="chart-char"></div></div>
+  <div class="chart-card"><div class="chart-title">星座 Top 8</div><div id="chart-zodiac"></div></div>
+  <div class="chart-card"><div class="chart-title">紫微主星 Top 8</div><div id="chart-zw"></div></div>
+</div>
+
+<div class="table-wrap">
+  <div class="table-header">
+    <h2>📋 詳細紀錄</h2>
+    <div class="filter-row">
+      <select class="filter" id="filterScenario" onchange="applyFilters()">
+        <option value="">全部情境</option>
+        <option value="workplace">職場</option>
+        <option value="romantic">感情</option>
+        <option value="family">家庭</option>
+      </select>
+      <select class="filter" id="filterChar" onchange="applyFilters()">
+        <option value="">全部角色</option>
+        <option value="tina">Tina</option>
+        <option value="darren">Darren</option>
+        <option value="sage">Sage</option>
+      </select>
+    </div>
+  </div>
+  <div id="tableBody"></div>
+  <div id="pagination" class="pagination" style="display:none;"></div>
+</div>
+
+<script>
+const PAGE_SIZE = 25;
+let allSessions = [];
+let filtered = [];
+let currentPage = 1;
+
+const SC_LABEL = { workplace: '職場', romantic: '感情', family: '家庭' };
+const CH_LABEL = { tina: 'Tina', darren: 'Darren', sage: 'Sage' };
+const ZD_ZH = {
+  aries:'牡羊', taurus:'金牛', gemini:'雙子', cancer:'巨蟹',
+  leo:'獅子', virgo:'處女', libra:'天秤', scorpio:'天蠍',
+  sagittarius:'射手', capricorn:'摩羯', aquarius:'水瓶', pisces:'雙魚'
+};
+const BAR_COLORS = ['#a78bfa','#60a5fa','#4ade80','#fbbf24','#f472b6','#fb923c','#34d399','#e879f9'];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('sr_sessions');
+    if (!raw) { allSessions = []; }
+    else { allSessions = JSON.parse(raw); }
+  } catch(e) {
+    allSessions = [];
+  }
+  // newest first
+  allSessions = [...allSessions].reverse();
+  const upd = new Date().toLocaleString('zh-TW', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('lastUpdate').textContent = '最後更新：' + upd + '　共 ' + allSessions.length + ' 筆';
+  applyFilters();
+  renderStats();
+  renderCharts();
+}
+
+function applyFilters() {
+  const sc = document.getElementById('filterScenario').value;
+  const ch = document.getElementById('filterChar').value;
+  filtered = allSessions.filter(s => (!sc || s.scenario === sc) && (!ch || s.character === ch));
+  currentPage = 1;
+  renderTable();
+}
+
+function topKey(arr) {
+  const cnt = {};
+  arr.forEach(v => { if (v) cnt[v] = (cnt[v]||0) + 1; });
+  return Object.entries(cnt).sort((a,b) => b[1]-a[1])[0]?.[0] || null;
+}
+
+function renderStats() {
+  const total = allSessions.length;
+  const today = allSessions.filter(s => s.ts?.startsWith(new Date().toISOString().slice(0,10))).length;
+  const west = allSessions.filter(s => s.chartUploadedWest).length;
+  const zw   = allSessions.filter(s => s.chartUploadedZW).length;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-today').textContent = today;
+  document.getElementById('s-west').textContent = west;
+  document.getElementById('s-west-pct').textContent = total ? Math.round(west/total*100) + '% 使用率' : '';
+  document.getElementById('s-zw').textContent = zw;
+  document.getElementById('s-zw-pct').textContent = total ? Math.round(zw/total*100) + '% 使用率' : '';
+  const topSC = topKey(allSessions.map(s => s.scenario));
+  const topCH = topKey(allSessions.map(s => s.character));
+  document.getElementById('s-top-scenario').textContent = topSC ? (SC_LABEL[topSC]||topSC) : '—';
+  document.getElementById('s-top-char').textContent = topCH ? (CH_LABEL[topCH]||topCH) : '—';
+}
+
+function renderBar(id, counts, colorMap) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  if (!entries.length) { el.innerHTML = '<div class="chart-empty">尚無資料</div>'; return; }
+  el.innerHTML = entries.map(([k, v], i) => {
+    const pct = Math.round(v/max*100);
+    const color = (colorMap && colorMap[k]) || BAR_COLORS[i % BAR_COLORS.length];
+    return `<div class="bar-item">
+      <div class="bar-label">${k}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="bar-count">${v}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderCharts() {
+  const sc={}, ch={}, zd={}, zw={};
+  allSessions.forEach(s => {
+    if (s.scenario) { const k=SC_LABEL[s.scenario]||s.scenario; sc[k]=(sc[k]||0)+1; }
+    if (s.character) { const k=CH_LABEL[s.character]||s.character; ch[k]=(ch[k]||0)+1; }
+    if (s.zodiac) { const k=ZD_ZH[s.zodiac]||s.zodiac; zd[k]=(zd[k]||0)+1; }
+    if (s.zwStarName) { zw[s.zwStarName]=(zw[s.zwStarName]||0)+1; }
+  });
+  const top8 = obj => Object.fromEntries(Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,8));
+  renderBar('chart-scenario', sc, {'職場':'#60a5fa','感情':'#fbbf24','家庭':'#4ade80'});
+  renderBar('chart-char', ch, {'Tina':'#f9a8d4','Darren':'#7ec8fa','Sage':'#c4b5fd'});
+  renderBar('chart-zodiac', top8(zd));
+  renderBar('chart-zw', top8(zw));
+}
+
+function renderTable() {
+  const start = (currentPage-1)*PAGE_SIZE;
+  const page = filtered.slice(start, start+PAGE_SIZE);
+  const tbody = document.getElementById('tableBody');
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<div class="empty-state">
+      <div class="icon">🔮</div>
+      <p>尚無使用紀錄</p>
+      <small>每次表單送出後會自動記錄</small>
+    </div>`;
+    document.getElementById('pagination').style.display='none';
+    return;
+  }
+
+  tbody.innerHTML = `<div style="overflow-x:auto;"><table>
+    <thead><tr>
+      <th>#</th><th>時間</th><th>情境</th><th>角色</th>
+      <th>星座</th><th>紫微星</th><th>出生年</th>
+      <th>描述</th><th>行為標籤</th><th>西洋盤</th><th>紫微盤</th>
+    </tr></thead>
+    <tbody>
+      ${page.map(s => {
+        const idx = allSessions.indexOf(s)+1;
+        const scL = SC_LABEL[s.scenario]||s.scenario||'—';
+        const chL = CH_LABEL[s.character]||s.character||'—';
+        const zdL = ZD_ZH[s.zodiac]||s.zodiac||'—';
+        const ts = s.ts ? new Date(s.ts).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
+        const stateText = (s.currentState||s.relationFreeText||'');
+        const beh = Array.isArray(s.behaviors) ? s.behaviors.join(' · ') : (s.behaviors||'');
+        return `<tr>
+          <td class="row-num">${idx}</td>
+          <td class="ts-cell">${ts}</td>
+          <td><span class="badge badge-${s.scenario||''}">${scL}</span></td>
+          <td><span class="badge badge-${s.character||''}">${chL}</span></td>
+          <td>${zdL}</td>
+          <td>${s.zwStarName||'—'}</td>
+          <td>${s.birthYear||'—'}</td>
+          <td title="${stateText}">${stateText ? stateText.slice(0,25)+(stateText.length>25?'…':'') : '—'}</td>
+          <td title="${beh}">${beh ? beh.slice(0,28)+(beh.length>28?'…':'') : '—'}</td>
+          <td class="${s.chartUploadedWest?'check-yes':'check-no'}">${s.chartUploadedWest?'✓':'—'}</td>
+          <td class="${s.chartUploadedZW?'check-yes':'check-no'}">${s.chartUploadedZW?'✓':'—'}</td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>`;
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length/PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+  if (total <= 1) { pag.style.display='none'; return; }
+  pag.style.display='flex';
+  let h = `<span class="page-info">${filtered.length} 筆</span>`;
+  h += `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for (let p=1;p<=total;p++) {
+    if (p===1||p===total||Math.abs(p-currentPage)<=1) {
+      h += `<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+    } else if (Math.abs(p-currentPage)===2) h += '<span style="color:var(--sub)">…</span>';
+  }
+  h += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>›</button>`;
+  pag.innerHTML = h;
+}
+
+function goPage(p) {
+  const t = Math.ceil(filtered.length/PAGE_SIZE);
+  if (p<1||p>t) return;
+  currentPage = p;
+  renderTable();
+  window.scrollTo(0,0);
+}
+
+function exportCSV() {
+  if (!allSessions.length) { alert('尚無資料'); return; }
+  const H = ['#','時間','情境','角色','星座','紫微星','出生年','狀態','關係備註','行為標籤','西洋盤','紫微盤'];
+  const rows = allSessions.map((s,i) => [
+    i+1, s.ts||'',
+    SC_LABEL[s.scenario]||s.scenario||'',
+    CH_LABEL[s.character]||s.character||'',
+    ZD_ZH[s.zodiac]||s.zodiac||'',
+    s.zwStarName||'', s.birthYear||'',
+    (s.currentState||'').replace(/,/g,'，'),
+    (s.relationFreeText||'').replace(/,/g,'，'),
+    Array.isArray(s.behaviors)?s.behaviors.join('|'):'',
+    s.chartUploadedWest?'是':'否',
+    s.chartUploadedZW?'是':'否'
+  ]);
+  const csv = [H,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download = 'soul-reader-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function clearData() {
+  if (!confirm('確定清除全部紀錄？無法復原。')) return;
+  localStorage.removeItem('sr_sessions');
+  loadData();
+}
+
+loadData();
+</script>
+</body>
+</html>
